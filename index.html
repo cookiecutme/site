@@ -2,14 +2,38 @@
 <html>
 <head>
   <title>MIDI Player</title>
-  <style>
-    body {
-      background: url('background.png') no-repeat center center;
-      background-size: cover;
-      min-height: 100vh;
-      margin: 0;
-    }
-  </style>
+<style>
+  body {
+    background: url('background.png') no-repeat center center;
+    background-size: cover;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  midi-player {
+    --control-bar-background: #000;
+    --control-bar-color: #fff;
+    --control-bar-button-color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    background: #000;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 5px;
+  }
+
+  * {
+    scrollbar-color: #444 #000;
+  }
+</style>   
   <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.6.0"></script>
 </head>
 <body>
