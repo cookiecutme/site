@@ -2,7 +2,7 @@
 <html>
 <head>
   <link rel="icon" type="image/png" href="favicon.png">
-  <title>WMP</title>
+  <title>MIDI Player</title>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -115,7 +115,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.25rem 1.25rem 1.5rem;
-      overflow: hidden;
     }
 
     midi-player { display: block; width: 100%; }
@@ -123,39 +122,42 @@
     midi-player::part(play-button) { color: var(--text); }
     midi-player::part(seek-bar) { accent-color: var(--accent); }
 
+    /* The visualizer element itself — NO overflow hidden here */
     midi-visualizer {
+      display: block;
       width: 100%;
       height: 220px;
       border-radius: 8px;
       background: var(--bg);
-      overflow: hidden;
     }
 
-    /* Enable horizontal scroll on the internal piano-roll container */
-    midi-visualizer .piano-roll-visualizer,
-    midi-visualizer .visualizer-content {
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
+    /* The inner scrollable wrapper (light DOM child) */
+    midi-visualizer .piano-roll-visualizer {
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-radius: 8px;
     }
 
-    /* Custom scrollbar */
-    midi-visualizer ::-webkit-scrollbar {
+    /* Custom scrollbar for the piano roll */
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar {
       height: 6px;
     }
-    midi-visualizer ::-webkit-scrollbar-track {
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-track {
       background: var(--bg);
       border-radius: 3px;
     }
-    midi-visualizer ::-webkit-scrollbar-thumb {
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb {
       background: #3a3a55;
       border-radius: 3px;
     }
-    midi-visualizer ::-webkit-scrollbar-thumb:hover {
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb:hover {
       background: var(--accent);
     }
 
-    /* Firefox scrollbar */
-    midi-visualizer {
+    /* Firefox */
+    midi-visualizer .piano-roll-visualizer {
       scrollbar-width: thin;
       scrollbar-color: #3a3a55 var(--bg);
     }
@@ -170,7 +172,7 @@
 </head>
 <body>
 
-  <h1>Ultimate OMEGA ULTRA MIDI Playing Service</h1>
+  <h1>MIDI Player</h1>
 
   <label class="upload-btn">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
@@ -208,10 +210,7 @@ const presetBtns = [...document.querySelectorAll('.preset-btn')];
 let scrollRAF = null;
 
 function getScrollEl() {
-  // The piano-roll visualizer renders into a scrollable inner div
-  return viz.querySelector('.piano-roll-visualizer')
-      || viz.querySelector('.visualizer-content')
-      || viz.querySelector('div');
+  return viz.querySelector('.piano-roll-visualizer');
 }
 
 function startAutoScroll(player) {
@@ -219,10 +218,10 @@ function startAutoScroll(player) {
   const scrollEl = getScrollEl();
   if (!scrollEl) return;
 
-  scrollEl.scrollLeft = 0; // reset to beginning
+  scrollEl.scrollLeft = 0;
 
   function tick() {
-    if (player.paused) { scrollRAF = null; return; }
+    if (player.paused || player.ended) { scrollRAF = null; return; }
     const dur = player.duration;
     if (dur > 0) {
       const ratio = player.currentTime / dur;
@@ -254,12 +253,15 @@ function loadPlayer(src, name) {
 
   player.addEventListener('play', () => {
     compensateVelocity(src);
-    // small delay so the visualizer has rendered before we scroll
-    setTimeout(() => startAutoScroll(player), 100);
+    setTimeout(() => startAutoScroll(player), 200);
   }, { once: true });
 
   player.addEventListener('pause', () => stopAutoScroll());
-  player.addEventListener('stop', () => stopAutoScroll());
+  player.addEventListener('stop', () => {
+    stopAutoScroll();
+    const scrollEl = getScrollEl();
+    if (scrollEl) scrollEl.scrollLeft = 0;
+  });
 
   const nameEl = document.createElement('div');
   nameEl.className = 'track-name';
