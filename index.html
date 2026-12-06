@@ -172,7 +172,7 @@
 </head>
 <body>
 
-  <h1>MIDI Player</h1>
+  <h1>skjdghbnfdgsnmlk</h1>
 
   <label class="upload-btn">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
@@ -288,7 +288,7 @@ presetBtns.forEach(btn => {
 
 async function compensateVelocity(src) {
   try {
-    const response = await fetch(src);
+    const response = await fetch(src, { cache: 'no-store' });
     const buf = new Uint8Array(await response.arrayBuffer());
     let totalVel = 0, count = 0, i = 0;
 
