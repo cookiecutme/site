@@ -2,7 +2,7 @@
 <html>
 <head>
   <link rel="icon" type="image/png" href="favicon.png">
-  <title>WebMIDIPlayer</title>
+  <title>MIDI Player</title>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -131,6 +131,35 @@
       overflow: hidden;
     }
 
+    /* Enable horizontal scroll on the internal piano-roll container */
+    midi-visualizer .piano-roll-visualizer,
+    midi-visualizer .visualizer-content {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+    }
+
+    /* Custom scrollbar */
+    midi-visualizer ::-webkit-scrollbar {
+      height: 6px;
+    }
+    midi-visualizer ::-webkit-scrollbar-track {
+      background: var(--bg);
+      border-radius: 3px;
+    }
+    midi-visualizer ::-webkit-scrollbar-thumb {
+      background: #3a3a55;
+      border-radius: 3px;
+    }
+    midi-visualizer ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* Firefox scrollbar */
+    midi-visualizer {
+      scrollbar-width: thin;
+      scrollbar-color: #3a3a55 var(--bg);
+    }
+
     .track-name {
       font-size: 0.85rem;
       color: var(--text-dim);
@@ -141,7 +170,7 @@
 </head>
 <body>
 
-  <h1>WebMIDIPlayer</h1>
+  <h1>MIDI Player</h1>
 
   <label class="upload-btn">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
@@ -176,7 +205,42 @@ const viz = document.getElementById('viz');
 const fileInput = document.getElementById('fileInput');
 const presetBtns = [...document.querySelectorAll('.preset-btn')];
 
+let scrollRAF = null;
+
+function getScrollEl() {
+  // The piano-roll visualizer renders into a scrollable inner div
+  return viz.querySelector('.piano-roll-visualizer')
+      || viz.querySelector('.visualizer-content')
+      || viz.querySelector('div');
+}
+
+function startAutoScroll(player) {
+  stopAutoScroll();
+  const scrollEl = getScrollEl();
+  if (!scrollEl) return;
+
+  scrollEl.scrollLeft = 0; // reset to beginning
+
+  function tick() {
+    if (player.paused) { scrollRAF = null; return; }
+    const dur = player.duration;
+    if (dur > 0) {
+      const ratio = player.currentTime / dur;
+      const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
+      scrollEl.scrollLeft = ratio * maxScroll;
+    }
+    scrollRAF = requestAnimationFrame(tick);
+  }
+  scrollRAF = requestAnimationFrame(tick);
+}
+
+function stopAutoScroll() {
+  if (scrollRAF) { cancelAnimationFrame(scrollRAF); scrollRAF = null; }
+}
+
 function loadPlayer(src, name) {
+  stopAutoScroll();
+
   const old = container.querySelector('midi-player');
   if (old) old.remove();
   const oldName = container.querySelector('.track-name');
@@ -190,7 +254,12 @@ function loadPlayer(src, name) {
 
   player.addEventListener('play', () => {
     compensateVelocity(src);
+    // small delay so the visualizer has rendered before we scroll
+    setTimeout(() => startAutoScroll(player), 100);
   }, { once: true });
+
+  player.addEventListener('pause', () => stopAutoScroll());
+  player.addEventListener('stop', () => stopAutoScroll());
 
   const nameEl = document.createElement('div');
   nameEl.className = 'track-name';
