@@ -249,6 +249,29 @@
       color: var(--text-dim);
       font-variant-numeric: tabular-nums;
     }
+
+    .old-site-btn {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--surface);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      z-index: 9999;
+      transition: all 0.15s ease;
+      box-shadow: 0 0 8px rgba(108, 99, 255, 0.05);
+    }
+    .old-site-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(108, 99, 255, 0.2);
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.6.0"></script>
 </head>
@@ -290,6 +313,8 @@
       <span class="volume-value" id="volValue">75</span>
     </div>
   </div>
+
+  <a href="https://www.404604.xyz/Old" class="old-site-btn">Old Site</a>
 
 <script>
 const container = document.getElementById('playerContainer');
@@ -444,6 +469,4 @@ async function compensateVelocity(src) {
 </script>
 
 </body>
-</html>   
-</body>
-</html>   
+</html>
