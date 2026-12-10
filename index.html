@@ -186,7 +186,7 @@
   <a href="https://www.404604.xyz/Old" class="old-site-btn">Old Site</a>
 
 <script type="module">
-import { createMidiCanvas } from "https://esm.sh/@midi-canvas/core";   
+import { createMidiCanvas } from "https://esm.sh/midicanvas";
 
 const playerEl = document.getElementById('player');
 const trackName = document.getElementById('trackName');
@@ -196,23 +196,20 @@ const presetBtns = [...document.querySelectorAll('.preset-btn')];
 let instance = null;
 
 function loadPlayer(src, name) {
-  // Destroy previous instance
   if (instance) {
     instance.destroy();
     instance = null;
   }
   playerEl.innerHTML = '';
-
   trackName.textContent = name;
 
   instance = createMidiCanvas(playerEl, {
     midi: src,
     layout: 'pianoroll',
-    follow: true,  // playhead auto-follows
+    follow: true,
   });
 }
 
-// File upload
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -222,7 +219,6 @@ fileInput.addEventListener('change', (e) => {
   fileInput.value = '';
 });
 
-// Presets
 presetBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     presetBtns.forEach(b => b.classList.remove('active'));
@@ -230,7 +226,7 @@ presetBtns.forEach(btn => {
     loadPlayer(btn.dataset.src, btn.textContent);
   });
 });
-</script>
+</script>   
 
 </body>
 </html>   
