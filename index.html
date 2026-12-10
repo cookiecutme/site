@@ -109,145 +109,22 @@
       box-shadow: 0 0 18px rgba(108, 99, 255, 0.4);
     }
 
-    .player-wrapper {
-      display: flex;
-      align-items: stretch;
-      gap: 0.75rem;
+    .player-container {
       width: 100%;
       max-width: 840px;
-    }
-
-    .player-container {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.25rem 1.25rem 1.5rem;
+      padding: 1rem;
       box-shadow: 0 0 30px rgba(108, 99, 255, 0.08);
-    }
-
-    midi-player { display: block; width: 100%; }
-    midi-player::part(control-panel) { background: transparent; color: var(--text); }
-    midi-player::part(play-button) { color: var(--text); }
-    midi-player::part(seek-bar) { accent-color: var(--accent); }
-
-    midi-visualizer {
-      display: block;
-      width: 100%;
-      height: 280px;
-      border-radius: 8px;
-      background: var(--bg);
-      overflow: hidden;
-      box-shadow: 0 0 20px rgba(108, 99, 255, 0.1) inset,
-              0 0 15px rgba(108, 99, 255, 0.06);
-    }   
-
-    midi-visualizer .piano-roll-visualizer {
-      width: 100%;
-      height: 100%;
-      overflow-x: auto;
-      overflow-y: auto;
-      border-radius: 8px;
-      scrollbar-width: thin;
-      scrollbar-color: #3a3a55 var(--bg);
-    }
-
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-track {
-      background: var(--bg);
-      border-radius: 3px;
-    }
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb {
-      background: #3a3a55;
-      border-radius: 3px;
-    }
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb:hover {
-      background: var(--accent);
     }
 
     .track-name {
       font-size: 0.85rem;
       color: var(--text-dim);
       font-weight: 500;
-    }
-
-    /* Volume slider */
-    .volume-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 0.6rem;
-      box-shadow: 0 0 15px rgba(108, 99, 255, 0.06);
-    }
-
-    .volume-label {
-      font-size: 0.7rem;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-    }
-
-    .volume-slider {
-      writing-mode: vertical-lr;
-      direction: rtl;
-      width: 6px;
-      height: 200px;
-      -webkit-appearance: none;
-      appearance: none;
-      background: var(--surface-2);
-      border-radius: 3px;
-      outline: none;
-      cursor: pointer;
-    }
-    .volume-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(108, 99, 255, 0.5);
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .volume-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-      box-shadow: 0 0 14px rgba(108, 99, 255, 0.7);
-    }
-    .volume-slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: none;
-      box-shadow: 0 0 8px rgba(108, 99, 255, 0.5);
-      cursor: pointer;
-    }
-    .volume-slider::-moz-range-track {
-      background: var(--surface-2);
-      border-radius: 3px;
-      width: 6px;
-    }
-
-    .volume-value {
-      font-size: 0.75rem;
-      color: var(--text-dim);
-      font-variant-numeric: tabular-nums;
+      margin-bottom: 0.5rem;
+      padding: 0 0.25rem;
     }
 
     .old-site-btn {
@@ -273,7 +150,6 @@
       box-shadow: 0 0 12px rgba(108, 99, 255, 0.2);
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.6.0"></script>
 </head>
 <body>
 
@@ -302,90 +178,41 @@
     </div>
   </div>
 
-  <div class="player-wrapper">
-    <div class="player-container" id="playerContainer">
-      <midi-visualizer type="piano-roll" id="viz"></midi-visualizer>
-    </div>
-
-    <div class="volume-panel">
-      <span class="volume-label">Vol</span>
-      <input type="range" class="volume-slider" id="volSlider" min="0" max="100" value="75">
-      <span class="volume-value" id="volValue">75</span>
-    </div>
+  <div class="player-container">
+    <div class="track-name" id="trackName"></div>
+    <div id="player" style="height: 400px"></div>
   </div>
 
   <a href="https://www.404604.xyz/Old" class="old-site-btn">Old Site</a>
 
-<script>
-const container = document.getElementById('playerContainer');
-const viz = document.getElementById('viz');
+<script type="module">
+import { createMidiCanvas } from "https://esm.sh/@midi-canvas/core";   
+
+const playerEl = document.getElementById('player');
+const trackName = document.getElementById('trackName');
 const fileInput = document.getElementById('fileInput');
 const presetBtns = [...document.querySelectorAll('.preset-btn')];
-const volSlider = document.getElementById('volSlider');
-const volValue = document.getElementById('volValue');
 
-let scrollRAF = null;
-
-function getScrollEl() {
-  return viz.querySelector('.piano-roll-visualizer');
-}
-
-function startAutoScroll(player) {
-  stopAutoScroll();
-  const scrollEl = getScrollEl();
-  if (!scrollEl) return;
-
-  scrollEl.scrollLeft = 0;
-
-  function tick() {
-    if (player.paused || player.ended) { scrollRAF = null; return; }
-    const dur = player.duration;
-    if (dur > 0) {
-      const ratio = player.currentTime / dur;
-      const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
-      scrollEl.scrollLeft = ratio * maxScroll;
-    }
-    scrollRAF = requestAnimationFrame(tick);
-  }
-  scrollRAF = requestAnimationFrame(tick);
-}
-
-function stopAutoScroll() {
-  if (scrollRAF) { cancelAnimationFrame(scrollRAF); scrollRAF = null; }
-}
+let instance = null;
 
 function loadPlayer(src, name) {
-  stopAutoScroll();
+  // Destroy previous instance
+  if (instance) {
+    instance.destroy();
+    instance = null;
+  }
+  playerEl.innerHTML = '';
 
-  const old = container.querySelector('midi-player');
-  if (old) old.remove();
-  const oldName = container.querySelector('.track-name');
-  if (oldName) oldName.remove();
+  trackName.textContent = name;
 
-  const player = document.createElement('midi-player');
-  player.src = src;
-  player.setAttribute('sound-font', '');
-  player.setAttribute('visualizer', '#viz');
-  container.insertBefore(player, viz);
-
-  player.addEventListener('play', () => {
-    compensateVelocity(src);
-    setTimeout(() => startAutoScroll(player), 200);
-  }, { once: true });
-
-  player.addEventListener('pause', () => stopAutoScroll());
-  player.addEventListener('stop', () => {
-    stopAutoScroll();
-    const scrollEl = getScrollEl();
-    if (scrollEl) scrollEl.scrollLeft = 0;
+  instance = createMidiCanvas(playerEl, {
+    midi: src,
+    layout: 'pianoroll',
+    follow: true,  // playhead auto-follows
   });
-
-  const nameEl = document.createElement('div');
-  nameEl.className = 'track-name';
-  nameEl.textContent = name;
-  container.insertBefore(nameEl, player);
 }
 
+// File upload
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -395,6 +222,7 @@ fileInput.addEventListener('change', (e) => {
   fileInput.value = '';
 });
 
+// Presets
 presetBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     presetBtns.forEach(b => b.classList.remove('active'));
@@ -402,71 +230,7 @@ presetBtns.forEach(btn => {
     loadPlayer(btn.dataset.src, btn.textContent);
   });
 });
-
-// Volume slider logic
-function sliderToDb(val) {
-  if (val <= 0) return -Infinity;
-  return -60 + (val / 100) * 60;
-}
-
-volSlider.addEventListener('input', () => {
-  const v = parseInt(volSlider.value);
-  volValue.textContent = v;
-  Tone.getDestination().volume.value = sliderToDb(v);
-});
-
-// Initialize volume
-Tone.getDestination().volume.value = sliderToDb(75);
-
-async function compensateVelocity(src) {
-  try {
-    const response = await fetch(src, { cache: 'no-store' });
-    const buf = new Uint8Array(await response.arrayBuffer());
-    let totalVel = 0, count = 0, i = 0;
-
-    if (buf[0]===0x4D && buf[1]===0x54 && buf[2]===0x68 && buf[3]===0x64) {
-      i = 8 + ((buf[4]<<24)|(buf[5]<<16)|(buf[6]<<8)|buf[7]);
-    }
-
-    while (i < buf.length) {
-      if (buf[i]===0x4D && buf[i+1]===0x54 && buf[i+2]===0x72 && buf[i+3]===0x6B) {
-        const len = (buf[i+4]<<24)|(buf[i+5]<<16)|(buf[i+6]<<8)|buf[i+7];
-        const end = i + 8 + len;
-        let j = i + 8;
-        while (j < end) {
-          let byte;
-          do { byte = buf[j++]; } while (byte & 0x80);
-          const status = buf[j++];
-          if (status & 0x80) {
-            const type = status & 0xF0;
-            if (type === 0x90) { const vel = buf[j+1]; if (vel > 0) { totalVel += vel; count++; } j += 2; }
-            else if (type === 0x80) { j += 2; }
-            else if (type === 0xB0 || type === 0xC0 || type === 0xD0) { j += 1; }
-            else if (type === 0xE0) { j += 2; }
-            else if (status === 0xFF) { const lenByte = buf[j++]; j += lenByte; }
-            else if (status === 0xF0 || status === 0xF7) { let l; do { l = buf[j++]; } while (l & 0x80); j += l; }
-            else { j += 2; }
-          }
-        }
-        i = end;
-      } else { i++; }
-    }
-
-    if (count === 0) { Tone.getDestination().volume.value = 0; return; }
-    const avgVel = totalVel / count;
-    if (avgVel < 80) {
-      const db = 20 * Math.log10(80 / avgVel);
-      const boost = Math.min(db, 12);
-      const current = sliderToDb(parseInt(volSlider.value));
-      Tone.getDestination().volume.value = Math.min(current + boost, 0);
-    } else {
-      Tone.getDestination().volume.value = sliderToDb(parseInt(volSlider.value));
-    }
-  } catch (e) {
-    Tone.getDestination().volume.value = sliderToDb(parseInt(volSlider.value));
-  }
-}
 </script>
 
 </body>
-</html>
+</html>   
