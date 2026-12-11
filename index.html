@@ -2,7 +2,7 @@
 <html>
 <head>
   <link rel="icon" type="image/png" href="favicon.png">
-  <title>WMP</title>
+  <title>MIDI Player</title>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -64,12 +64,10 @@
       font-size: 0.95rem;
       font-weight: 500;
       transition: border-color 0.2s, background 0.2s;
-      box-shadow: 0 0 15px rgba(108, 99, 255, 0.1);
     }
     .upload-btn:hover {
       border-color: var(--accent);
       background: var(--surface-2);
-      box-shadow: 0 0 20px rgba(108, 99, 255, 0.25);
     }
     input[type="file"] { display: none; }
 
@@ -94,66 +92,87 @@
       font-size: 0.88rem;
       font-weight: 500;
       transition: all 0.15s ease;
-      box-shadow: 0 0 8px rgba(108, 99, 255, 0.05);
     }
     .preset-btn:hover {
       background: var(--surface-2);
       color: var(--text);
       border-color: #3a3a50;
-      box-shadow: 0 0 12px rgba(108, 99, 255, 0.2);
     }
     .preset-btn.active {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
-      box-shadow: 0 0 18px rgba(108, 99, 255, 0.4);
+      box-shadow: 0 0 12px rgba(108, 99, 255, 0.3);
     }
 
     .player-container {
       width: 100%;
-      max-width: 840px;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1rem;
-      box-shadow: 0 0 30px rgba(108, 99, 255, 0.08);
+      padding: 1.25rem 1.25rem 1.5rem;
+    }
+
+    midi-player { display: block; width: 100%; }
+    midi-player::part(control-panel) { background: transparent; color: var(--text); }
+    midi-player::part(play-button) { color: var(--text); }
+    midi-player::part(seek-bar) { accent-color: var(--accent); }
+
+    /* The visualizer element itself — NO overflow hidden here */
+    midi-visualizer {
+      display: block;
+      width: 100%;
+      height: 220px;
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    /* The inner scrollable wrapper (light DOM child) */
+    midi-visualizer .piano-roll-visualizer {
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-radius: 8px;
+    }
+
+    /* Custom scrollbar for the piano roll */
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar {
+      height: 6px;
+    }
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-track {
+      background: var(--bg);
+      border-radius: 3px;
+    }
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb {
+      background: #3a3a55;
+      border-radius: 3px;
+    }
+    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* Firefox */
+    midi-visualizer .piano-roll-visualizer {
+      scrollbar-width: thin;
+      scrollbar-color: #3a3a55 var(--bg);
     }
 
     .track-name {
       font-size: 0.85rem;
       color: var(--text-dim);
       font-weight: 500;
-      margin-bottom: 0.5rem;
-      padding: 0 0.25rem;
-    }
-
-    .old-site-btn {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      background: var(--surface);
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      text-decoration: none;
-      z-index: 9999;
-      transition: all 0.15s ease;
-      box-shadow: 0 0 8px rgba(108, 99, 255, 0.05);
-    }
-    .old-site-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--accent);
-      box-shadow: 0 0 12px rgba(108, 99, 255, 0.2);
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.6.0"></script>
 </head>
 <body>
 
-  <h1>404604?, xyz?, Why?</h1>
+  <h1>MIDI Player</h1>
 
   <label class="upload-btn">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
@@ -178,36 +197,76 @@
     </div>
   </div>
 
-  <div class="player-container">
-    <div class="track-name" id="trackName"></div>
-    <div id="player" style="height: 400px"></div>
+  <div class="player-container" id="playerContainer">
+    <midi-visualizer type="piano-roll" id="viz"></midi-visualizer>
   </div>
 
-  <a href="https://www.404604.xyz/Old" class="old-site-btn">Old Site</a>
-
-<script type="module">
-import { createMidiCanvas } from "https://esm.sh/midicanvas";
-
-const playerEl = document.getElementById('player');
-const trackName = document.getElementById('trackName');
+<script>
+const container = document.getElementById('playerContainer');
+const viz = document.getElementById('viz');
 const fileInput = document.getElementById('fileInput');
 const presetBtns = [...document.querySelectorAll('.preset-btn')];
 
-let instance = null;
+let scrollRAF = null;
+
+function getScrollEl() {
+  return viz.querySelector('.piano-roll-visualizer');
+}
+
+function startAutoScroll(player) {
+  stopAutoScroll();
+  const scrollEl = getScrollEl();
+  if (!scrollEl) return;
+
+  scrollEl.scrollLeft = 0;
+
+  function tick() {
+    if (player.paused || player.ended) { scrollRAF = null; return; }
+    const dur = player.duration;
+    if (dur > 0) {
+      const ratio = player.currentTime / dur;
+      const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
+      scrollEl.scrollLeft = ratio * maxScroll;
+    }
+    scrollRAF = requestAnimationFrame(tick);
+  }
+  scrollRAF = requestAnimationFrame(tick);
+}
+
+function stopAutoScroll() {
+  if (scrollRAF) { cancelAnimationFrame(scrollRAF); scrollRAF = null; }
+}
 
 function loadPlayer(src, name) {
-  if (instance) {
-    instance.destroy();
-    instance = null;
-  }
-  playerEl.innerHTML = '';
-  trackName.textContent = name;
+  stopAutoScroll();
 
-  instance = createMidiCanvas(playerEl, {
-    midi: src,
-    layout: 'pianoroll',
-    follow: true,
+  const old = container.querySelector('midi-player');
+  if (old) old.remove();
+  const oldName = container.querySelector('.track-name');
+  if (oldName) oldName.remove();
+
+  const player = document.createElement('midi-player');
+  player.src = src;
+  player.setAttribute('sound-font', '');
+  player.setAttribute('visualizer', '#viz');
+  container.insertBefore(player, viz);
+
+  player.addEventListener('play', () => {
+    compensateVelocity(src);
+    setTimeout(() => startAutoScroll(player), 200);
+  }, { once: true });
+
+  player.addEventListener('pause', () => stopAutoScroll());
+  player.addEventListener('stop', () => {
+    stopAutoScroll();
+    const scrollEl = getScrollEl();
+    if (scrollEl) scrollEl.scrollLeft = 0;
   });
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'track-name';
+  nameEl.textContent = name;
+  container.insertBefore(nameEl, player);
 }
 
 fileInput.addEventListener('change', (e) => {
@@ -226,7 +285,54 @@ presetBtns.forEach(btn => {
     loadPlayer(btn.dataset.src, btn.textContent);
   });
 });
-</script>   
+
+async function compensateVelocity(src) {
+  try {
+    const response = await fetch(src);
+    const buf = new Uint8Array(await response.arrayBuffer());
+    let totalVel = 0, count = 0, i = 0;
+
+    if (buf[0]===0x4D && buf[1]===0x54 && buf[2]===0x68 && buf[3]===0x64) {
+      i = 8 + ((buf[4]<<24)|(buf[5]<<16)|(buf[6]<<8)|buf[7]);
+    }
+
+    while (i < buf.length) {
+      if (buf[i]===0x4D && buf[i+1]===0x54 && buf[i+2]===0x72 && buf[i+3]===0x6B) {
+        const len = (buf[i+4]<<24)|(buf[i+5]<<16)|(buf[i+6]<<8)|buf[i+7];
+        const end = i + 8 + len;
+        let j = i + 8;
+        while (j < end) {
+          let byte;
+          do { byte = buf[j++]; } while (byte & 0x80);
+          const status = buf[j++];
+          if (status & 0x80) {
+            const type = status & 0xF0;
+            if (type === 0x90) { const vel = buf[j+1]; if (vel > 0) { totalVel += vel; count++; } j += 2; }
+            else if (type === 0x80) { j += 2; }
+            else if (type === 0xB0 || type === 0xC0 || type === 0xD0) { j += 1; }
+            else if (type === 0xE0) { j += 2; }
+            else if (status === 0xFF) { const lenByte = buf[j++]; j += lenByte; }
+            else if (status === 0xF0 || status === 0xF7) { let l; do { l = buf[j++]; } while (l & 0x80); j += l; }
+            else { j += 2; }
+          }
+        }
+        i = end;
+      } else { i++; }
+    }
+
+    if (count === 0) { Tone.getDestination().volume.value = 0; return; }
+    const avgVel = totalVel / count;
+    if (avgVel < 80) {
+      const db = 20 * Math.log10(80 / avgVel);
+      Tone.getDestination().volume.value = Math.min(db, 12);
+    } else {
+      Tone.getDestination().volume.value = 0;
+    }
+  } catch (e) {
+    Tone.getDestination().volume.value = 0;
+  }
+}
+</script>
 
 </body>
 </html>   
