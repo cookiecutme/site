@@ -1,338 +1,363 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png">
-  <title>MIDI Player</title>
-  <style>
-    :root {
-      --bg: #0a0a0f;
-      --surface: #13131a;
-      --surface-2: #1a1a24;
-      --border: #2a2a3a;
-      --accent: #6c63ff;
-      --accent-hover: #7c74ff;
-      --text: #e8e8f0;
-      --text-dim: #8888a0;
-      --radius: 12px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2rem;
-      padding: 3rem 1.5rem;
-    }
-
-    h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
-      background: linear-gradient(135deg, #fff 0%, #a0a0ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    h2 {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin: 0 0 0.5rem;
-    }
-
-    .upload-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--surface);
-      color: var(--text);
-      border: 1.5px dashed var(--border);
-      padding: 0.85rem 1.75rem;
-      border-radius: var(--radius);
-      cursor: pointer;
-      font-size: 0.95rem;
-      font-weight: 500;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .upload-btn:hover {
-      border-color: var(--accent);
-      background: var(--surface-2);
-    }
-    input[type="file"] { display: none; }
-
-    .presets-section {
-      width: 100%;
-      max-width: 700px;
-    }
-
-    .preset-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .preset-btn {
-      background: var(--surface);
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      padding: 0.55rem 1.1rem;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 500;
-      transition: all 0.15s ease;
-    }
-    .preset-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: #3a3a50;
-    }
-    .preset-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 0 12px rgba(108, 99, 255, 0.3);
-    }
-
-    .player-container {
-      width: 100%;
-      max-width: 800px;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.25rem 1.5rem;
-    }
-
-    midi-player { display: block; width: 100%; }
-    midi-player::part(control-panel) { background: transparent; color: var(--text); }
-    midi-player::part(play-button) { color: var(--text); }
-    midi-player::part(seek-bar) { accent-color: var(--accent); }
-
-    /* The visualizer element itself — NO overflow hidden here */
-    midi-visualizer {
-      display: block;
-      width: 100%;
-      height: 220px;
-      border-radius: 8px;
-      background: var(--bg);
-    }
-
-    /* The inner scrollable wrapper (light DOM child) */
-    midi-visualizer .piano-roll-visualizer {
-      width: 100%;
-      height: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      border-radius: 8px;
-    }
-
-    /* Custom scrollbar for the piano roll */
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar {
-      height: 6px;
-    }
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-track {
-      background: var(--bg);
-      border-radius: 3px;
-    }
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb {
-      background: #3a3a55;
-      border-radius: 3px;
-    }
-    midi-visualizer .piano-roll-visualizer::-webkit-scrollbar-thumb:hover {
-      background: var(--accent);
-    }
-
-    /* Firefox */
-    midi-visualizer .piano-roll-visualizer {
-      scrollbar-width: thin;
-      scrollbar-color: #3a3a55 var(--bg);
-    }
-
-    .track-name {
-      font-size: 0.85rem;
-      color: var(--text-dim);
-      font-weight: 500;
-    }
-  </style>
-  <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.6.0"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Player &amp; Piano Roll</title>
+<meta name="claude:search" content="A self-contained browser media player with a playlist. Upload multiple MP3 audio, MP4 video, and MIDI files by file picker or drag-and-drop, then play through the queue with next, previous, auto-advance, shuffle and repeat. MIDI files are parsed and synthesized with the Web Audio API and drawn on an animated scrolling piano roll with a keyboard gutter, playhead, seek-by-click, zoom and volume. Includes a built-in demo tune. Resembles a lightweight DAW or music player with a queue.">
+<style>
+  :root{
+    --bg:#0b0b0f;--panel:#141419;--panel2:#1b1b22;--line:#2a2a34;
+    --txt:#f2f2f5;--muted:#9a9aa6;--dim:#64646f;--accent:#2997ff;--accent2:#5e5ce6;
+    --ff:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:var(--ff);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding:1.4rem}
+  h1{font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:.9rem;margin:.2rem 0 1.2rem}
+  button{font-family:var(--ff);cursor:pointer}
+  .shell{max-width:1060px;margin:0 auto}
+  .drop{border:1.5px dashed var(--line);border-radius:16px;background:var(--panel);padding:1.6rem;text-align:center;transition:border-color .2s,background .2s}
+  .drop.over{border-color:var(--accent);background:rgba(41,151,255,.07)}
+  .drop .big{font-size:1.02rem;font-weight:600}
+  .drop .small{color:var(--muted);font-size:.84rem;margin-top:.3rem}
+  .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:.55rem 1rem;border-radius:10px;font-size:.9rem;font-weight:500;transition:all .15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{opacity:.9;color:#fff}
+  .btn.sm{padding:.4rem .7rem;font-size:.8rem}
+  .btn.on{border-color:var(--accent);color:var(--accent);background:rgba(41,151,255,.12)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .now{display:none;margin-top:1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .now.show{display:block}
+  .now-head{display:flex;align-items:center;gap:.6rem;padding:.8rem 1.1rem;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .badge{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:.2rem .5rem;border-radius:6px;background:var(--accent);color:#fff}
+  .fname{font-weight:600;font-size:.94rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .navbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);width:34px;height:34px;border-radius:8px;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+  .navbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .now-body{padding:1.1rem}
+  audio,video{width:100%;display:block;border-radius:10px;background:#000}
+  video{max-height:60vh}
+  #rollWrap{display:none}
+  #rollWrap.show{display:block}
+  .rollbox{position:relative;background:#07070b;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  #roll{display:block;width:100%;height:320px;cursor:pointer}
+  .ctrls{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.9rem}
+  .play{width:46px;height:46px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:1.05rem;display:flex;align-items:center;justify-content:center}
+  .play:hover{opacity:.9}
+  .time{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:98px}
+  .slider{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--dim)}
+  input[type=range]{accent-color:var(--accent);height:4px}
+  .meta{color:var(--dim);font-size:.78rem;margin-top:.5rem;font-family:var(--mono)}
+  .hint{color:var(--dim);font-size:.76rem;margin-top:.4rem}
+  .err{display:none;color:#ff6b6b;font-size:.85rem;margin-top:.6rem}
+  .err.show{display:block}
+  /* playlist */
+  .plist{display:none;margin-top:1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .plist.show{display:block}
+  .pl-head{display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+  .pl-title{font-weight:600;font-size:.9rem;flex:1}
+  .pl-title span{color:var(--dim);font-weight:400}
+  .pl-list{max-height:320px;overflow-y:auto}
+  .pl-item{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .pl-item:last-child{border-bottom:none}
+  .pl-item:hover{background:var(--panel2)}
+  .pl-item.active{background:rgba(41,151,255,.1)}
+  .pl-idx{font-family:var(--mono);font-size:.76rem;color:var(--dim);min-width:1.6rem}
+  .pl-item.active .pl-idx{color:var(--accent)}
+  .pl-badge{font-size:.6rem;letter-spacing:.08em;font-weight:700;padding:.12rem .4rem;border-radius:5px;color:#fff}
+  .pl-name{flex:1;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pl-eq{color:var(--accent);font-size:.8rem;width:1rem}
+  .pl-x{background:none;border:none;color:var(--dim);font-size:1.05rem;line-height:1;padding:.1rem .3rem;border-radius:5px}
+  .pl-x:hover{color:#ff6b6b;background:rgba(255,107,107,.12)}
+</style>
 </head>
 <body>
+<div class="shell">
+  <h1>Media Player &amp; Piano Roll</h1>
+  <p class="sub">Plays MP3, MP4, and MIDI \u2014 build a playlist and queue up as many as you like. Everything runs in your browser.</p>
 
-  <h1>MIDI Player</h1>
+  <div class="drop" id="drop">
+    <div class="big">Drop files here, or choose some</div>
+    <div class="small">.mp3 \u00b7 .wav \u00b7 .mp4 \u00b7 .webm \u00b7 .mid / .midi \u2014 add as many as you want, nothing is uploaded</div>
+    <div class="row">
+      <button class="btn primary" id="pick">Choose files</button>
+      <button class="btn" id="demo">\u266A Add demo MIDI</button>
+    </div>
+    <input id="file" type="file" multiple accept=".mp3,.wav,.ogg,.m4a,audio/*,.mp4,.webm,.mov,video/*,.mid,.midi,audio/midi" hidden>
+    <div class="err" id="err"></div>
+  </div>
 
-  <label class="upload-btn">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-      <polyline points="17 8 12 3 7 8"/>
-      <line x1="12" y1="3" x2="12" y2="15"/>
-    </svg>
-    Upload your own .mid
-    <input type="file" id="fileInput" accept=".mid,.midi">
-  </label>
-
-  <div class="presets-section">
-    <h2>Pick a preset</h2>
-    <div class="preset-list" id="presetList">
-      <button class="preset-btn" data-src="C-Minor.mid">C Minor</button>
-      <button class="preset-btn" data-src="Can-Opener.mid">Can Opener</button>
-      <button class="preset-btn" data-src="Defeat-MARROWCORE.mid">Defeat MARROWCORE</button>
-      <button class="preset-btn" data-src="Erika.mid">Erika</button>
-      <button class="preset-btn" data-src="Shreksophone.mid">Shreksophone</button>
-      <button class="preset-btn" data-src="intro-music.mid">Intro Music?</button>
-      <button class="preset-btn" data-src="m64bowsr.mid">M64 Bowser?</button>
+  <div class="now" id="now">
+    <div class="now-head">
+      <button class="navbtn" id="prev" title="Previous">\u23EE</button>
+      <button class="navbtn" id="next" title="Next">\u23ED</button>
+      <span class="badge" id="badge">FILE</span>
+      <span class="fname" id="fname">\u2014</span>
+    </div>
+    <div class="now-body">
+      <div id="audioWrap" style="display:none"><audio id="audio" controls></audio></div>
+      <div id="videoWrap" style="display:none"><video id="video" controls playsinline></video></div>
+      <div id="rollWrap">
+        <div class="rollbox"><canvas id="roll"></canvas></div>
+        <div class="ctrls">
+          <button class="play" id="play" aria-label="Play">\u25B6</button>
+          <span class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></span>
+          <div class="slider">Vol <input type="range" id="vol" min="0" max="100" value="80"></div>
+          <div class="slider">Zoom <input type="range" id="zoom" min="30" max="260" value="90"></div>
+          <div class="slider" title="Balance volume toward low or high notes">Low <input type="range" id="tilt" min="-100" max="100" value="0"> High</div>
+        </div>
+        <div class="meta" id="rmeta"></div>
+        <div class="hint">Click the roll to seek. Each row is a semitone; labelled rows are C.</div>
+      </div>
     </div>
   </div>
 
-  <div class="player-container" id="playerContainer">
-    <midi-visualizer type="piano-roll" id="viz"></midi-visualizer>
+  <div class="plist" id="plist">
+    <div class="pl-head">
+      <div class="pl-title">Playlist <span id="plcount"></span></div>
+      <button class="btn sm" id="shuffle" title="Shuffle">\u21C4 Shuffle</button>
+      <button class="btn sm" id="repeat" title="Repeat">\u21BB Repeat: Off</button>
+      <button class="btn sm" id="clear" title="Clear playlist">Clear</button>
+    </div>
+    <div class="pl-list" id="pllist"></div>
   </div>
+</div>
 
 <script>
-const container = document.getElementById('playerContainer');
-const viz = document.getElementById('viz');
-const fileInput = document.getElementById('fileInput');
-const presetBtns = [...document.querySelectorAll('.preset-btn')];
+const DEMO_B64="TVRoZAAAAAYAAAABAeBNVHJrAAABJAD/UQMHoSAAkENgAJAwRACQNEQAkDdEg0yAQwAUkEhgg0yASAAUkEdgg0yARwAUkENgg0yAQwAAgDAAAIA0AACANwAUkEVgAJAtRACQMEQAkDREg0yARQAUkEhgg0yASAAUkExgg0yATAAUkEhgg0yASAAAgC0AAIAwAACANAAUkEVgAJApRACQLUQAkDBEg0yARQAUkEFgg0yAQQAUkEVgg0yARQAUkEhgg0yASAAAgCkAAIAtAACAMAAUkEdgAJArRACQL0QAkDJEg0yARwAUkEpgg0yASgAUkENgg0yAQwAUkENgg0yAQwAAgCsAAIAvAACAMgAUkEhgAJAwRgCQNEYAkDdGAJA8Ro8AgEgAAIAwAACANAAAgDcAAIA8AAD/LwA=";
+const PALETTE=["#2997ff","#5e5ce6","#ff375f","#30d158","#ffd60a","#bf5af2","#ff9f0a","#64d2ff"];
+const BADGE_COLOR={audio:"#30d158",video:"#bf5af2",midi:"#2997ff"};
+const $=id=>document.getElementById(id);
+const drop=$("drop"),fileInput=$("file"),errEl=$("err");
+const now=$("now"),badge=$("badge"),fname=$("fname");
+const audioWrap=$("audioWrap"),videoWrap=$("videoWrap"),rollWrap=$("rollWrap");
+const audioEl=$("audio"),videoEl=$("video");
+const plist=$("plist"),pllist=$("pllist"),plcount=$("plcount");
 
-let scrollRAF = null;
+let objUrl=null;
+let playlist=[],curIdx=-1,shuffle=false,repeatMode=0; // 0 off,1 all,2 one
+let uid=0;
 
-function getScrollEl() {
-  return viz.querySelector('.piano-roll-visualizer');
+function showErr(m){errEl.textContent=m;errEl.classList.add("show");setTimeout(()=>errEl.classList.remove("show"),4000);}
+function fmtTime(s){s=Math.max(0,s|0);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function detectType(file){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(ext==="mid"||ext==="midi"||file.type==="audio/midi"||file.type==="audio/x-midi")return "midi";
+  if(file.type.startsWith("video/")||["mp4","webm","mov","m4v","ogv"].includes(ext))return "video";
+  return "audio";
 }
 
-function startAutoScroll(player) {
-  stopAutoScroll();
-  const scrollEl = getScrollEl();
-  if (!scrollEl) return;
-
-  scrollEl.scrollLeft = 0;
-
-  function tick() {
-    if (player.paused || player.ended) { scrollRAF = null; return; }
-    const dur = player.duration;
-    if (dur > 0) {
-      const ratio = player.currentTime / dur;
-      const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
-      scrollEl.scrollLeft = ratio * maxScroll;
-    }
-    scrollRAF = requestAnimationFrame(tick);
-  }
-  scrollRAF = requestAnimationFrame(tick);
+/* ---------- playlist ---------- */
+function addFiles(files){
+  const arr=[...files];if(!arr.length)return;
+  const wasEmpty=playlist.length===0;
+  for(const f of arr)playlist.push({file:f,name:f.name,type:detectType(f),id:++uid});
+  renderPlaylist();plist.classList.add("show");
+  if(wasEmpty||curIdx===-1)loadItem(0);
 }
-
-function stopAutoScroll() {
-  if (scrollRAF) { cancelAnimationFrame(scrollRAF); scrollRAF = null; }
-}
-
-function loadPlayer(src, name) {
-  stopAutoScroll();
-
-  const old = container.querySelector('midi-player');
-  if (old) old.remove();
-  const oldName = container.querySelector('.track-name');
-  if (oldName) oldName.remove();
-
-  const player = document.createElement('midi-player');
-  player.src = src;
-  player.setAttribute('sound-font', '');
-  player.setAttribute('visualizer', '#viz');
-  container.insertBefore(player, viz);
-
-  player.addEventListener('play', () => {
-    compensateVelocity(src);
-    setTimeout(() => startAutoScroll(player), 200);
-  }, { once: true });
-
-  player.addEventListener('pause', () => stopAutoScroll());
-  player.addEventListener('stop', () => {
-    stopAutoScroll();
-    const scrollEl = getScrollEl();
-    if (scrollEl) scrollEl.scrollLeft = 0;
+function renderPlaylist(){
+  plcount.textContent=playlist.length?("\u00b7 "+playlist.length+" item"+(playlist.length>1?"s":"")):"";
+  pllist.innerHTML="";
+  playlist.forEach((it,i)=>{
+    const row=document.createElement("div");
+    row.className="pl-item"+(i===curIdx?" active":"");
+    row.innerHTML=
+      '<span class="pl-idx">'+(i+1)+'</span>'+
+      '<span class="pl-badge" style="background:'+BADGE_COLOR[it.type]+'">'+it.type+'</span>'+
+      '<span class="pl-name"></span>'+
+      '<span class="pl-eq">'+(i===curIdx?"\u266A":"")+'</span>'+
+      '<button class="pl-x" title="Remove">\u00d7</button>';
+    row.querySelector(".pl-name").textContent=it.name;
+    row.addEventListener("click",e=>{if(e.target.classList.contains("pl-x"))return;ensureCtx();loadItem(i);});
+    row.querySelector(".pl-x").addEventListener("click",e=>{e.stopPropagation();removeItem(i);});
+    pllist.appendChild(row);
   });
-
-  const nameEl = document.createElement('div');
-  nameEl.className = 'track-name';
-  nameEl.textContent = name;
-  container.insertBefore(nameEl, player);
 }
-
-fileInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  loadPlayer(url, file.name);
-  presetBtns.forEach(b => b.classList.remove('active'));
-  fileInput.value = '';
-});
-
-presetBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    presetBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    loadPlayer(btn.dataset.src, btn.textContent);
-  });
-});
-
-async function compensateVelocity(src) {
-  try {
-    const response = await fetch(src);
-    const buf = new Uint8Array(await response.arrayBuffer());
-    let totalVel = 0, count = 0, i = 0;
-
-    if (buf[0]===0x4D && buf[1]===0x54 && buf[2]===0x68 && buf[3]===0x64) {
-      i = 8 + ((buf[4]<<24)|(buf[5]<<16)|(buf[6]<<8)|buf[7]);
-    }
-
-    while (i < buf.length) {
-      if (buf[i]===0x4D && buf[i+1]===0x54 && buf[i+2]===0x72 && buf[i+3]===0x6B) {
-        const len = (buf[i+4]<<24)|(buf[i+5]<<16)|(buf[i+6]<<8)|buf[i+7];
-        const end = i + 8 + len;
-        let j = i + 8;
-        while (j < end) {
-          let byte;
-          do { byte = buf[j++]; } while (byte & 0x80);
-          const status = buf[j++];
-          if (status & 0x80) {
-            const type = status & 0xF0;
-            if (type === 0x90) { const vel = buf[j+1]; if (vel > 0) { totalVel += vel; count++; } j += 2; }
-            else if (type === 0x80) { j += 2; }
-            else if (type === 0xB0 || type === 0xC0 || type === 0xD0) { j += 1; }
-            else if (type === 0xE0) { j += 2; }
-            else if (status === 0xFF) { const lenByte = buf[j++]; j += lenByte; }
-            else if (status === 0xF0 || status === 0xF7) { let l; do { l = buf[j++]; } while (l & 0x80); j += l; }
-            else { j += 2; }
-          }
-        }
-        i = end;
-      } else { i++; }
-    }
-
-    if (count === 0) { Tone.getDestination().volume.value = 0; return; }
-    const avgVel = totalVel / count;
-    if (avgVel < 80) {
-      const db = 20 * Math.log10(80 / avgVel);
-      Tone.getDestination().volume.value = Math.min(db, 12);
-    } else {
-      Tone.getDestination().volume.value = 0;
-    }
-  } catch (e) {
-    Tone.getDestination().volume.value = 0;
+function removeItem(i){
+  const wasCur=i===curIdx;
+  playlist.splice(i,1);
+  if(playlist.length===0){clearAll();return;}
+  if(i<curIdx)curIdx--;
+  else if(wasCur){if(curIdx>=playlist.length)curIdx=playlist.length-1;loadItem(curIdx);return;}
+  renderPlaylist();
+}
+function clearAll(){
+  stopMidi();audioEl.pause();videoEl.pause();audioEl.removeAttribute("src");videoEl.removeAttribute("src");
+  if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null;}
+  playlist=[];curIdx=-1;song=null;
+  renderPlaylist();plist.classList.remove("show");now.classList.remove("show");
+}
+function loadItem(i){
+  if(i<0||i>=playlist.length)return;
+  stopMidi();audioEl.pause();videoEl.pause();
+  curIdx=i;const it=playlist[i];
+  now.classList.add("show");fname.textContent=it.name;
+  badge.textContent=it.type.toUpperCase();badge.style.background=BADGE_COLOR[it.type];
+  renderPlaylist();
+  if(it.type==="midi"){
+    rollWrap.classList.add("show");audioWrap.style.display="none";videoWrap.style.display="none";
+    it.file.arrayBuffer().then(b=>{loadMidiData(b);playMidi();}).catch(e=>showErr("Couldn't read MIDI: "+e.message));
+  }else{
+    rollWrap.classList.remove("show");
+    if(objUrl)URL.revokeObjectURL(objUrl);
+    objUrl=URL.createObjectURL(it.file);
+    if(it.type==="video"){audioWrap.style.display="none";videoWrap.style.display="";videoEl.src=objUrl;videoEl.play().catch(()=>{});}
+    else{videoWrap.style.display="none";audioWrap.style.display="";audioEl.src=objUrl;audioEl.play().catch(()=>{});}
   }
 }
+function playNext(auto){
+  if(!playlist.length)return;
+  if(auto&&repeatMode===2){loadItem(curIdx);return;}
+  let n;
+  if(shuffle&&playlist.length>1){do{n=Math.floor(Math.random()*playlist.length);}while(n===curIdx);}
+  else{n=curIdx+1;if(n>=playlist.length){if(repeatMode===1||!auto)n=0;else return;}}
+  loadItem(n);
+}
+function playPrev(){
+  if(!playlist.length)return;
+  let n;
+  if(shuffle&&playlist.length>1){do{n=Math.floor(Math.random()*playlist.length);}while(n===curIdx);}
+  else{n=curIdx-1;if(n<0)n=playlist.length-1;}
+  loadItem(n);
+}
+function onTrackEnd(){playNext(true);}
+
+/* ---------- MIDI PARSER ---------- */
+function parseMidi(ab){
+  const dv=new DataView(ab);let p=0;
+  const u8=()=>dv.getUint8(p++),u16=()=>{const v=dv.getUint16(p);p+=2;return v;},u32=()=>{const v=dv.getUint32(p);p+=4;return v;};
+  const vlq2=()=>{let v=0,b;do{b=u8();v=(v<<7)|(b&0x7f);}while(b&0x80);return v;};
+  const tag=()=>{let s="";for(let i=0;i<4;i++)s+=String.fromCharCode(u8());return s;};
+  if(tag()!=="MThd")throw new Error("not a MIDI file");
+  u32();u16();const ntrk=u16();let div=u16();
+  if(div&0x8000)div=div&0x7fff||480;
+  const tpq=div||480;const tempos=[],rawNotes=[];
+  for(let t=0;t<ntrk;t++){
+    if(p>=ab.byteLength)break;
+    if(tag()!=="MTrk")break;
+    const len=u32(),end=p+len;let abs=0,run=0;const pending={};
+    while(p<end){
+      abs+=vlq2();let st=dv.getUint8(p);
+      if(st&0x80){p++;run=st;}else{st=run;}
+      if(st===0xFF){const type=u8(),l=vlq2();if(type===0x51&&l===3){const a=u8(),b=u8(),c=u8();tempos.push({tick:abs,us:(a<<16)|(b<<8)|c});}else{p+=l;}}
+      else if(st===0xF0||st===0xF7){const l=vlq2();p+=l;}
+      else{const hi=st&0xF0,ch=st&0x0F;
+        if(hi===0x90||hi===0x80){const n=u8(),v=u8();const key=ch*128+n;
+          if(hi===0x90&&v>0){(pending[key]=pending[key]||[]).push({tick:abs,vel:v});}
+          else{const a=pending[key];if(a&&a.length){const on=a.shift();rawNotes.push({onTick:on.tick,offTick:abs,midi:n,vel:on.vel,track:t});}}}
+        else if(hi===0xC0||hi===0xD0){p+=1;}else{p+=2;}}
+    }
+    for(const k in pending)for(const on of pending[k])rawNotes.push({onTick:on.tick,offTick:on.tick+tpq,midi:(k%128),vel:on.vel,track:t});
+    p=end;
+  }
+  tempos.sort((a,b)=>a.tick-b.tick);
+  if(!tempos.length||tempos[0].tick!==0)tempos.unshift({tick:0,us:500000});
+  let acc=0;tempos[0].sec=0;
+  for(let i=1;i<tempos.length;i++){acc+=(tempos[i].tick-tempos[i-1].tick)/tpq*(tempos[i-1].us/1e6);tempos[i].sec=acc;}
+  const t2s=tk=>{let seg=tempos[0];for(let i=1;i<tempos.length;i++){if(tempos[i].tick<=tk)seg=tempos[i];else break;}return seg.sec+(tk-seg.tick)/tpq*(seg.us/1e6);};
+  const notes=rawNotes.map(n=>{const a=t2s(n.onTick),b=t2s(n.offTick);return{time:a,dur:Math.max(0.03,b-a),midi:n.midi,vel:n.vel,track:n.track};}).sort((a,b)=>a.time-b.time);
+  let dur=0;for(const n of notes)dur=Math.max(dur,n.time+n.dur);
+  return{notes,duration:dur};
+}
+
+/* ---------- SYNTH + TRANSPORT ---------- */
+let ctx=null,master=null;
+let song=null,playing=false,playOffset=0,startCtx=0,schedIdx=0,schedTimer=null,rafId=0,voices=[];
+let minMidi=48,maxMidi=72,pps=90,tilt=0;
+function tiltGain(midi){if(!tilt)return 1;const c=(minMidi+maxMidi)/2,half=Math.max(6,(maxMidi-minMidi)/2);let span=(midi-c)/half;span=Math.max(-1,Math.min(1,span));return Math.max(0.12,Math.min(2,1+tilt*span));}
+function ensureCtx(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=$("vol").value/100*0.9;master.connect(ctx.destination);}ctx.resume&&ctx.resume();}
+function nowPos(){return playing?Math.min(song.duration,playOffset+(ctx.currentTime-startCtx)):playOffset;}
+function loadMidiData(ab){
+  let s;try{s=parseMidi(ab);}catch(e){showErr("Couldn't parse MIDI: "+e.message);return;}
+  if(!s.notes.length){showErr("That MIDI has no playable notes.");return;}
+  song=s;
+  let lo=127,hi=0;for(const n of song.notes){if(n.midi<lo)lo=n.midi;if(n.midi>hi)hi=n.midi;}
+  minMidi=Math.max(0,lo-2);maxMidi=Math.min(127,hi+2);
+  if(maxMidi-minMidi<12){const c=(minMidi+maxMidi)>>1;minMidi=Math.max(0,c-7);maxMidi=Math.min(127,c+7);}
+  playOffset=0;$("dur").textContent=fmtTime(song.duration);
+  const tr=new Set(song.notes.map(n=>n.track));
+  $("rmeta").textContent=song.notes.length+" notes \u00b7 "+tr.size+" track"+(tr.size>1?"s":"")+" \u00b7 "+song.duration.toFixed(1)+"s";
+  resizeRoll();drawRoll();setPlayIcon();
+}
+function scheduleVoice(n,when){
+  const osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type="triangle";osc.frequency.value=440*Math.pow(2,(n.midi-69)/12);
+  const peak=0.22*(n.vel/127)*tiltGain(n.midi);
+  g.gain.setValueAtTime(0.0001,when);g.gain.linearRampToValueAtTime(peak,when+0.008);
+  const rel=when+Math.max(0.06,n.dur);g.gain.setTargetAtTime(0.0001,rel,0.09);
+  osc.connect(g).connect(master);osc.start(when);osc.stop(rel+0.5);
+  const v={osc,g};voices.push(v);
+  osc.onended=()=>{const i=voices.indexOf(v);if(i>-1)voices.splice(i,1);try{g.disconnect();}catch(e){}};
+}
+function schedulerTick(){
+  const t=ctx.currentTime,pos=playOffset+(t-startCtx),win=pos+0.35;
+  while(schedIdx<song.notes.length&&song.notes[schedIdx].time<win){const n=song.notes[schedIdx];let when=startCtx+(n.time-playOffset);if(when<t)when=t;scheduleVoice(n,when);schedIdx++;}
+  if(pos>=song.duration)endPlayback();
+}
+function stopVoices(){const t=ctx?ctx.currentTime:0;for(const v of voices){try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0.0001,t,0.03);v.osc.stop(t+0.12);}catch(e){}}voices=[];}
+function playMidi(){ensureCtx();if(!song)return;if(playOffset>=song.duration)playOffset=0;startCtx=ctx.currentTime;schedIdx=0;while(schedIdx<song.notes.length&&song.notes[schedIdx].time<playOffset)schedIdx++;playing=true;schedTimer=setInterval(schedulerTick,25);setPlayIcon();loop();}
+function pauseMidi(){if(!playing)return;playOffset=nowPos();playing=false;clearInterval(schedTimer);stopVoices();cancelAnimationFrame(rafId);setPlayIcon();drawRoll();}
+function endPlayback(){playing=false;clearInterval(schedTimer);stopVoices();playOffset=song?song.duration:0;setPlayIcon();drawRoll();onTrackEnd();}
+function stopMidi(){playing=false;if(schedTimer)clearInterval(schedTimer);stopVoices();cancelAnimationFrame(rafId);playOffset=0;}
+function setPlayIcon(){$("play").textContent=playing?"\u2759\u2759":"\u25B6";$("cur").textContent=fmtTime(nowPos());}
+
+/* ---------- PIANO ROLL ---------- */
+const canvas=$("roll");let g2=canvas.getContext("2d");let CW=0,CH=0,DPR=1;const GUT=52;
+function resizeRoll(){DPR=window.devicePixelRatio||1;CW=canvas.clientWidth;CH=canvas.clientHeight;canvas.width=CW*DPR;canvas.height=CH*DPR;g2.setTransform(DPR,0,0,DPR,0,0);}
+const WHITE=[0,2,4,5,7,9,11];
+function isBlack(m){return !WHITE.includes(((m%12)+12)%12);}
+function roundRect(x,y,w,h,r){g2.beginPath();g2.moveTo(x+r,y);g2.arcTo(x+w,y,x+w,y+h,r);g2.arcTo(x+w,y+h,x,y+h,r);g2.arcTo(x,y+h,x,y,r);g2.arcTo(x,y,x+w,y,r);g2.closePath();}
+function drawRoll(){
+  if(!song){g2.clearRect(0,0,CW,CH);return;}
+  const pos=nowPos(),nRows=maxMidi-minMidi+1,rowH=CH/nRows,plotW=CW-GUT,headX=GUT+plotW*0.22;
+  const yOf=m=>(maxMidi-m)*rowH;
+  g2.clearRect(0,0,CW,CH);
+  for(let m=minMidi;m<=maxMidi;m++){const y=yOf(m);g2.fillStyle=isBlack(m)?"#0c0c12":"#101019";g2.fillRect(GUT,y,plotW,rowH+0.5);}
+  g2.strokeStyle="#20202a";g2.lineWidth=1;
+  for(let m=minMidi;m<=maxMidi;m++){if(m%12===0){const y=yOf(m)+rowH;g2.beginPath();g2.moveTo(GUT,y);g2.lineTo(CW,y);g2.stroke();}}
+  g2.strokeStyle="#181820";const tS=pos-(headX-GUT)/pps,tE=pos+(CW-headX)/pps;
+  for(let s=Math.ceil(tS);s<=tE;s++){const x=headX+(s-pos)*pps;if(x<GUT)continue;g2.beginPath();g2.moveTo(x,0);g2.lineTo(x,CH);g2.stroke();}
+  g2.save();g2.beginPath();g2.rect(GUT,0,plotW,CH);g2.clip();
+  for(const n of song.notes){const x=headX+(n.time-pos)*pps,w=Math.max(2,n.dur*pps);if(x+w<GUT||x>CW)continue;
+    const y=yOf(n.midi),active=pos>=n.time&&pos<n.time+n.dur,col=PALETTE[n.track%PALETTE.length];
+    g2.fillStyle=col;g2.globalAlpha=active?1:0.82;const h=Math.max(2,rowH-1.5);roundRect(x,y+0.8,w,h,Math.min(3,h/2));g2.fill();
+    if(active){g2.globalAlpha=1;g2.strokeStyle="#fff";g2.lineWidth=1.2;g2.stroke();}}
+  g2.globalAlpha=1;g2.restore();
+  g2.strokeStyle="#fff";g2.lineWidth=1.5;g2.beginPath();g2.moveTo(headX,0);g2.lineTo(headX,CH);g2.stroke();
+  g2.fillStyle="#fff";g2.beginPath();g2.moveTo(headX-4,0);g2.lineTo(headX+4,0);g2.lineTo(headX,6);g2.closePath();g2.fill();
+  g2.fillStyle="#060609";g2.fillRect(0,0,GUT,CH);
+  for(let m=minMidi;m<=maxMidi;m++){const y=yOf(m);g2.fillStyle=isBlack(m)?"#15151c":"#e9e9ef";g2.fillRect(0,y+0.5,GUT-1,rowH-0.5);
+    if(m%12===0){g2.fillStyle="#333";g2.font="9px "+getComputedStyle(document.body).fontFamily;g2.fillText("C"+(m/12-1),4,y+rowH-2);}}
+  g2.strokeStyle="#2a2a34";g2.beginPath();g2.moveTo(GUT,0);g2.lineTo(GUT,CH);g2.stroke();
+  $("cur").textContent=fmtTime(pos);
+}
+function loop(){drawRoll();if(playing&&nowPos()<song.duration)rafId=requestAnimationFrame(loop);}
+canvas.addEventListener("click",e=>{if(!song)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,plotW=CW-GUT,headX=GUT+plotW*0.22,t=nowPos()+(x-headX)/pps,was=playing;if(playing)pauseMidi();playOffset=Math.max(0,Math.min(song.duration,t));if(was)playMidi();else drawRoll();});
+
+/* ---------- controls ---------- */
+$("play").addEventListener("click",()=>{if(!song)return;playing?pauseMidi():playMidi();});
+$("vol").addEventListener("input",e=>{if(master)master.gain.value=e.target.value/100*0.9;});
+$("zoom").addEventListener("input",e=>{pps=+e.target.value;drawRoll();});
+$("tilt").addEventListener("input",e=>{tilt=+e.target.value/100;});
+$("prev").addEventListener("click",()=>{ensureCtx();playPrev();});
+$("next").addEventListener("click",()=>{ensureCtx();playNext(false);});
+$("shuffle").addEventListener("click",()=>{shuffle=!shuffle;$("shuffle").classList.toggle("on",shuffle);});
+$("repeat").addEventListener("click",()=>{repeatMode=(repeatMode+1)%3;const b=$("repeat");b.textContent="\u21BB Repeat: "+["Off","All","One"][repeatMode];b.classList.toggle("on",repeatMode!==0);});
+$("clear").addEventListener("click",clearAll);
+window.addEventListener("resize",()=>{if(song){resizeRoll();drawRoll();}});
+audioEl.addEventListener("ended",onTrackEnd);
+videoEl.addEventListener("ended",onTrackEnd);
+
+/* ---------- file intake ---------- */
+$("pick").addEventListener("click",()=>fileInput.click());
+fileInput.addEventListener("change",e=>{ensureCtx();addFiles(e.target.files);fileInput.value="";});
+$("demo").addEventListener("click",()=>{ensureCtx();const bin=atob(DEMO_B64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const f=new File([u],"demo-tune.mid",{type:"audio/midi"});addFiles([f]);});
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();if(ev==="dragleave"&&e.target!==drop)return;drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>{ensureCtx();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
 </script>
-
 </body>
-</html>   
+</html>
